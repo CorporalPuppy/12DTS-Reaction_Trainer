@@ -15,8 +15,13 @@ void setup() {
 
 
 void loop() {
-  // put your main code here, to run repeatedly:
-  currentRandomNum = random(10000);
-  display.showNumberDec(currentRandomNum);
+  generateRandomDisplay();
   delay(1000);
+}
+
+
+void generateRandomDisplay() {
+  int maxDisplayNum = 10000;  // exclusive of last digit i.e 9999
+  currentRandomNum = random(maxDisplayNum);
+  display.showNumberDec(currentRandomNum);
 }
