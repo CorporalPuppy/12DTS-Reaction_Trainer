@@ -1,9 +1,18 @@
-#include <TM1637Display.h>
+#include <WiFi.h>
+#include <WebServer.h>
+#include <TM1637Display.h>  // 4 Segment display library
 
+// 4 Segment displays definitions
 #define CLK 26
 #define DIO 27
-
 TM1637Display display(CLK, DIO);
+
+// network credentials
+const char* ssid = "";
+const char* password = "";
+
+WebServer server(80);
+
 
 int currentRandomNum;
 
@@ -11,12 +20,74 @@ int currentRandomNum;
 void setup() {
   // put your setup code here, to run once:
   display.setBrightness(7);  // Highest brightness level
+  Serial.begin(115200);
+
+  // Wifi networks
+  Serial.println("Connecting to ");
+  Serial.println(ssid);
+  Wifi.begin(ssid, password);
+  while (Wifi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("");
+  Serial.println("WiFi connected.");
+  Serial.println("IP address: ");
+  Serial.println(WiFi.localIP());
+
+  // Server route setup
+  server.on("/", handleRoot);
+
+  // Start server
+  server.being();
+  Serial.println("HTTP server started");
 }
 
 
 void loop() {
-  generateRandomDisplay();
-  delay(1000);
+  server.handleClient();
+}
+
+
+void handleRoot(){
+  String html =
+"
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
+    <link rel=\"icon\" href=\"data:,\">
+
+    <style>
+        html {
+            font-family: Helvetica;
+            display: inline-block;
+            margin: 0px auto;
+            text-align: center;
+        }
+        .button {
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            padding: 16px 40px;
+            text-decoration: none;
+            font-size: 30px;
+            margin: 2px;
+            cursor: pointer;
+        }
+        .button2 {
+            background-color: #555555; 
+        }
+    </style>
+</head>
+
+<body>
+    <h1>ESP32 Web Server</h1>
+</body>
+</html>
+";
+
+  server.send(200, "text/html", html);
 }
 
 
