@@ -8,8 +8,8 @@
 TM1637Display display(CLK, DIO);
 
 // network credentials
-const char* ssid = "";
-const char* password = "";
+const char* ssid = "Elijah's S25 Ultra";
+const char* password = "largeocean922";
 
 WebServer server(80);
 
@@ -25,8 +25,8 @@ void setup() {
   // Wifi networks
   Serial.println("Connecting to ");
   Serial.println(ssid);
-  Wifi.begin(ssid, password);
-  while (Wifi.status() != WL_CONNECTED) {
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
   }
@@ -39,7 +39,7 @@ void setup() {
   server.on("/", handleRoot);
 
   // Start server
-  server.being();
+  server.begin();
   Serial.println("HTTP server started");
 }
 
@@ -50,42 +50,8 @@ void loop() {
 
 
 void handleRoot(){
-  String html =
-"
-<!DOCTYPE html>
-<html>
-<head>
-    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
-    <link rel=\"icon\" href=\"data:,\">
-
-    <style>
-        html {
-            font-family: Helvetica;
-            display: inline-block;
-            margin: 0px auto;
-            text-align: center;
-        }
-        .button {
-            background-color: #4CAF50;
-            border: none;
-            color: white;
-            padding: 16px 40px;
-            text-decoration: none;
-            font-size: 30px;
-            margin: 2px;
-            cursor: pointer;
-        }
-        .button2 {
-            background-color: #555555; 
-        }
-    </style>
-</head>
-
-<body>
-    <h1>ESP32 Web Server</h1>
-</body>
-</html>
-";
+  String html = "<!DOCTYPE html><html><head><meta name=\'viewport\' content=\'width=device-width, initial-scale=1\'><link rel=\'icon\' href=\'data:,\'>";
+  html += "<style>html { font-family: Helvetica; display: inline-block; margin: 0px auto; text-align: center; } .button { background-color: #4CAF50; border: none; color: white; padding: 16px 40px; text-decoration: none; font-size: 30px; margin: 2px; cursor: pointer; } .button2 { background-color: #555555; } </style> </head> <body> <h1>ESP32 Web Server</h1> </body></html>";
 
   server.send(200, "text/html", html);
 }
