@@ -22,19 +22,30 @@ void setup() {
   display.setBrightness(7);  // Highest brightness level
   Serial.begin(115200);
 
-  // Wifi networks
-  Serial.println("Connecting to ");
-  Serial.println(ssid);
-  WiFi.begin(ssid, password);
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-  Serial.println("");
-  Serial.println("WiFi connected.");
-  Serial.println("IP address: ");
-  Serial.println(WiFi.localIP());
+  // // Setup connected to existing wifi network
+  // Serial.println("Connecting to ");
+  // Serial.println(ssid);
+  // WiFi.begin(ssid, password);
+  // while (WiFi.status() != WL_CONNECTED) {
+  //   delay(500);
+  //   Serial.print(".");
+  // }
+  // Serial.println("");
+  // Serial.println("WiFi connected.");
+  // Serial.println("IP address: ");
+  // Serial.println(WiFi.localIP());
 
+  // Set ESP32 as acces point
+  Serial.print("Setting as acces point ");
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(ssid, password)
+
+  Serial.println("");
+  Serial.prtinln("ESP32 Wi-Fi Access Point ready!");
+  IPAddress IP = WiFi.softAPIP();
+  Serial.print("AP IP Address: ");
+  Serial.prtinln(IP)
+  
   // Server route setup
   server.on("/", handleRoot);
 
