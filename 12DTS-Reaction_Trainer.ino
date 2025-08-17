@@ -8,13 +8,14 @@
 TM1637Display display(CLK, DIO);
 
 // network credentials
-const char* ssid = "Elijah's S25 Ultra";
-const char* password = "largeocean922";
+const char* ssid = "The Diddy Party";
+const char* password = "123";
 
 WebServer server(80);
 
-
 int currentRandomNum;
+
+int buttonPins[] = {}
 
 
 void setup() {
@@ -22,6 +23,13 @@ void setup() {
   display.setBrightness(7);  // Highest brightness level
   Serial.begin(115200);
 
+  // set the pin modes of the  buttonpins
+  for (int i = 0; i < (sizeof(buttonPins)/sizeof(buttonPins[0])); i++) {
+    pinMode(buttonPins[i], OUTPUT);
+  }
+  
+  // Set Up button pins
+  
   // // Setup connected to existing wifi network
   // Serial.println("Connecting to ");
   // Serial.println(ssid);
@@ -38,13 +46,13 @@ void setup() {
   // Set ESP32 as acces point
   Serial.print("Setting as acces point ");
   WiFi.mode(WIFI_AP);
-  WiFi.softAP(ssid, password)
+  WiFi.softAP(ssid, password);
 
   Serial.println("");
-  Serial.prtinln("ESP32 Wi-Fi Access Point ready!");
+  Serial.println("ESP32 Wi-Fi Access Point ready!");
   IPAddress IP = WiFi.softAPIP();
   Serial.print("AP IP Address: ");
-  Serial.prtinln(IP)
+  Serial.println(IP);
   
   // Server route setup
   server.on("/", handleRoot);
@@ -57,6 +65,10 @@ void setup() {
 
 void loop() {
   server.handleClient();
+  
+  int currentRandomNum = generateRandomDisplay(10000);
+  display.showNumberDec(currentRandomNum);
+  
 }
 
 
@@ -68,8 +80,8 @@ void handleRoot(){
 }
 
 
-void generateRandomDisplay() {
-  int maxDisplayNum = 10000;  // exclusive of last digit i.e 9999
-  currentRandomNum = random(maxDisplayNum);
-  display.showNumberDec(currentRandomNum);
+void generateRandomDisplay(maxNum) {
+  currentRandomNum = random(maxNum);
+  
+  return currentRandomNum;
 }
