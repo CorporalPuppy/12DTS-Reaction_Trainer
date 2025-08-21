@@ -1,87 +1,86 @@
-#include <WiFi.h>
-#include <WebServer.h>
 #include <TM1637Display.h>  // 4 Segment display library
+
 
 // 4 Segment displays definitions
 #define CLK 26
 #define DIO 27
 TM1637Display display(CLK, DIO);
 
-// network credentials
-const char* ssid = "The Diddy Party";
-const char* password = "123";
+int buttonPins[2] = {19, 18, 5};
+const int buttonPinsSize = sizeof(buttonPins)/sizeof(buttonPins[0]);
 
-WebServer server(80);
+// Button Debouncing
+int longTermButtonStates[buttonPinsSize] = {};  // The button state overall
+int lastButtonReadings[buttonPinsSize] = {};  // The imediate last button reading (includes fluctuations)
 
-int currentRandomNum;
-
-int buttonPins[] = {}
+unsigned long lastDebounceTimes[buttonPinsSize] = {};
+unsigned long debounceDelay = 50;  // The acceptable delay in which we read the overall button state
 
 
 void setup() {
   // put your setup code here, to run once:
   display.setBrightness(7);  // Highest brightness level
-  Serial.begin(115200);
+  Serial.begin(9600);
 
   // set the pin modes of the  buttonpins
-  for (int i = 0; i < (sizeof(buttonPins)/sizeof(buttonPins[0])); i++) {
-    pinMode(buttonPins[i], OUTPUT);
+  for (int i = 0; i < buttonPinsSize; i++) {
+    pinMode(buttonPins[i], INPUT_PULLUP);
   }
   
-  // Set Up button pins
-  
-  // // Setup connected to existing wifi network
-  // Serial.println("Connecting to ");
-  // Serial.println(ssid);
-  // WiFi.begin(ssid, password);
-  // while (WiFi.status() != WL_CONNECTED) {
-  //   delay(500);
-  //   Serial.print(".");
-  // }
-  // Serial.println("");
-  // Serial.println("WiFi connected.");
-  // Serial.println("IP address: ");
-  // Serial.println(WiFi.localIP());
+  // Initilzie the element arrays to default values
+  for (int i = 0; i < buttonPinsSize; i++) {
+    longTermButtonStates[i] = HIGH;
+    lastButtonReadings[i] = HIGH;
+    lastDebounceTimes[i] = 0;
+  }
 
-  // Set ESP32 as acces point
-  Serial.print("Setting as acces point ");
-  WiFi.mode(WIFI_AP);
-  WiFi.softAP(ssid, password);
-
-  Serial.println("");
-  Serial.println("ESP32 Wi-Fi Access Point ready!");
-  IPAddress IP = WiFi.softAPIP();
-  Serial.print("AP IP Address: ");
-  Serial.println(IP);
-  
-  // Server route setup
-  server.on("/", handleRoot);
-
-  // Start server
-  server.begin();
-  Serial.println("HTTP server started");
 }
 
 
 void loop() {
-  server.handleClient();
+  //server.handleClient();
   
-  int currentRandomNum = generateRandomDisplay(10000);
-  display.showNumberDec(currentRandomNum);
+  //int currentRandomNum = generateRandomDisplay(10000);
+  //display.showNumberDec(currentRandomNum);
   
+  // Check every button debouncing
+  for (int i = 0; i < buttonPinsSize; i++) {
+    bool buttonPressed = debounceButtonReadings(buttonPins[i], i);
+    if (buttonPressed) {
+      Serial.println("Button Pressed");
+    }
+  }
+}
+
+void buttonPressed(int buttonPinIndex) {
+    
 }
 
 
-void handleRoot(){
-  String html = "<!DOCTYPE html><html><head><meta name=\'viewport\' content=\'width=device-width, initial-scale=1\'><link rel=\'icon\' href=\'data:,\'>";
-  html += "<style>html { font-family: Helvetica; display: inline-block; margin: 0px auto; text-align: center; } .button { background-color: #4CAF50; border: none; color: white; padding: 16px 40px; text-decoration: none; font-size: 30px; margin: 2px; cursor: pointer; } .button2 { background-color: #555555; } </style> </head> <body> <h1>ESP32 Web Server</h1> </body></html>";
+bool debounceButtonReadings(int buttonPin, int pinIndex) {
+  int reading = digitalRead(buttonPin);
+ 
+  if (reading != lastButtonReadings[pinIndex]) {
+    lastDebounceTimes[pinIndex] = millis();
+  }
 
-  server.send(200, "text/html", html);
+  if ((millis() - lastDebounceTimes[pinIndex]) > debounceDelay) {
+    if (reading != longTermButtonStates[pinIndex]) {
+      longTermButtonStates[pinIndex] = reading;
+
+      if (longTermButtonStates[pinIndex] == LOW) {
+        return true;
+      }
+    }
+  }
+
+  lastButtonReadings[pinIndex] = reading;
+  return false;
 }
 
 
-void generateRandomDisplay(maxNum) {
-  currentRandomNum = random(maxNum);
+int generateRandomDisplay(int maxNum) {
+  int currentRandomNum = random(maxNum);
   
   return currentRandomNum;
 }
