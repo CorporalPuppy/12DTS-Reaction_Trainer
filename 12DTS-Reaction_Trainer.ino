@@ -6,7 +6,7 @@
 #define DIO 27
 TM1637Display display(CLK, DIO);
 
-int buttonPins[2] = {19, 18, 5};
+int buttonPins[3] = {19, 18, 5};
 const int buttonPinsSize = sizeof(buttonPins)/sizeof(buttonPins[0]);
 
 // Button Debouncing
@@ -16,6 +16,9 @@ int lastButtonReadings[buttonPinsSize] = {};  // The imediate last button readin
 unsigned long lastDebounceTimes[buttonPinsSize] = {};
 unsigned long debounceDelay = 50;  // The acceptable delay in which we read the overall button state
 
+
+int waitingInput = false;
+int currentRandomNum = 0;
 
 void setup() {
   // put your setup code here, to run once:
@@ -40,14 +43,24 @@ void setup() {
 void loop() {
   //server.handleClient();
   
-  //int currentRandomNum = generateRandomDisplay(10000);
-  //display.showNumberDec(currentRandomNum);
+  if (waitingInput == false) {
+    currentRandomNum = generateRandomDisplay(1, 4);
+    display.showNumberDec(currentRandomNum);
+    waitingInput = true;
+  }
   
-  // Check every button debouncing
-  for (int i = 0; i < buttonPinsSize; i++) {
-    bool buttonPressed = debounceButtonReadings(buttonPins[i], i);
-    if (buttonPressed) {
-      Serial.println("Button Pressed");
+  if (waitingInput == true) {
+    // Check every button debouncing
+    for (int i = 0; i < buttonPinsSize; i++) {
+      bool buttonPressed = debounceButtonReadings(buttonPins[i], i);
+      if (buttonPressed){
+        if ((i + 1) == currentRandomNum){
+          Serial.println("Succes!");
+          waitingInput = false;
+        }
+        Serial.print("Button Pressed: ");
+        Serial.println(i);
+      }
     }
   }
 }
@@ -79,8 +92,8 @@ bool debounceButtonReadings(int buttonPin, int pinIndex) {
 }
 
 
-int generateRandomDisplay(int maxNum) {
-  int currentRandomNum = random(maxNum);
+int generateRandomDisplay(int minNum, int maxNum) {
+  int currentRandomNum = random(minNum, maxNum);
   
   return currentRandomNum;
 }
