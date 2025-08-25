@@ -1,20 +1,16 @@
 #include <TM1637Display.h>  // 4 Segment display library
 #include "pitches.h"
+#include "ezButton.h"
 
 // 4 Segment displays definitions
 #define CLK 26
 #define DIO 27
 TM1637Display display(CLK, DIO);
 
-int buttonPins[3] = {19, 18, 5};
-const int buttonPinsSize = sizeof(buttonPins)/sizeof(buttonPins[0]);
-
-// Button Debouncing
-int longTermButtonStates[buttonPinsSize] = {};  // The button state overall
-int lastButtonReadings[buttonPinsSize] = {};  // The imediate last button reading (includes fluctuations)
-
-unsigned long lastDebounceTimes[buttonPinsSize] = {};
-unsigned long debounceDelay = 50;  // The acceptable delay in which we read the overall button state
+// Button Configurations
+ezButton button1(19);
+ezButton button2(18);
+ezButton button3(5);
 
 int waitingInput = false;
 int currentRandomNum = 0;
@@ -34,47 +30,26 @@ void setup() {
   display.setBrightness(7);  // Highest brightness level
   Serial.begin(9600);
 
-  // set the pin modes of the  buttonpins
-  for (int i = 0; i < buttonPinsSize; i++) {
-    pinMode(buttonPins[i], INPUT_PULLUP);
-  }
-  
-  // Initilzie the element arrays to default values
-  for (int i = 0; i < buttonPinsSize; i++) {
-    longTermButtonStates[i] = HIGH;
-    lastButtonReadings[i] = HIGH;
-    lastDebounceTimes[i] = 0;
-  }
-
+  button1.setDebounceTime(50);
+  button2.setDebounceTime(50);
+  button3.setDebounceTime(50);
 }
 
 
 void loop() {
-  //server.handleClient();
-  if (waitingInput == false) {
-    playAudio(120);
-    currentRandomNum = generateRandomDisplay(1, 4);
-    display.showNumberDec(currentRandomNum);
-    waitingInput = true;
-  }
+  button1.loop();
+  button2.loop();
+  button3.loop();
   
-  if (waitingInput == true) {
-    bool buttonPressed = debounceButtonReadings(buttonPins[currentRandomNum - 1], currentRandomNum - 1);
-    if (buttonPressed) {
-      waitingInput = false;
-    }
-    // // Check every button debouncing
-    // for (int i = 0; i < buttonPinsSize; i++) {
-    //   bool buttonPressed = debounceButtonReadings(buttonPins[i], i);
-    //   if (buttonPressed){  
-    //     Serial.print("Button Pressed: ");
-    //     Serial.println(i + 1);
-    //     if ((i + 1) == currentRandomNum){
-    //       waitingInput = false;
-    //     }
-    //   }
-    // }
-  } 
+  if (button1.getState() == LOW) {
+    Serial.println("Button 1 Pressed");
+  }
+  if (button2.getState() == LOW) {
+    Serial.println("Button 2 Pressed");
+  }
+  if (button3.getState() == LOW) {
+    Serial.println("Button 3 Pressed");
+  }
 }
 
 
@@ -107,30 +82,6 @@ void playAudio(int tempo) {
     // stop the waveform generation before the next note.
     noTone(buzzerPin);
   }
-}
-
-
-bool debounceButtonReadings(int buttonPin, int pinIndex) {
-  int reading = digitalRead(buttonPin);
- 
-  if (reading != lastButtonReadings[pinIndex]) {
-    lastDebounceTimes[pinIndex] = millis();
-  }
-
-  if ((millis() - lastDebounceTimes[pinIndex]) > debounceDelay) {
-    if (reading != longTermButtonStates[pinIndex]) {
-      longTermButtonStates[pinIndex] = reading;
-
-      if (longTermButtonStates[pinIndex] == LOW) {
-        Serial.print("Button Pressed: ");
-        Serial.println(buttonPin + 1);
-        return true;
-      }
-    }
-  }
-
-  lastButtonReadings[pinIndex] = reading;
-  return false;
 }
 
 
