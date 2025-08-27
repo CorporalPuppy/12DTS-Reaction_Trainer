@@ -4,10 +4,14 @@
 // 4 Segment displays definitions
 #define CLK 26
 #define DIO 27
-TM1637Display display(CLK, DIO);
 
-int buttonPins[3] = {19, 18, 5};
+//Constants
+const int variableResistorPin = 32;
+const int buzzerPin = 21;
+const int buttonPins[] = {19, 18, 17, 5};
 const int buttonPinsSize = sizeof(buttonPins)/sizeof(buttonPins[0]);
+
+TM1637Display display(CLK, DIO);
 
 // Button Debouncing
 int longTermButtonStates[buttonPinsSize] = {};  // The button state overall
@@ -16,17 +20,13 @@ int lastButtonReadings[buttonPinsSize] = {};  // The imediate last button readin
 unsigned long lastDebounceTimes[buttonPinsSize] = {};
 unsigned long debounceDelay = 50;  // The acceptable delay in which we read the overall button state
 
+// Input Variables
 int waitingInput = false;
-int currentRandomNum = 0;
-
-//Buzzer Setups
-int buzzerPin = 21;
-
-int generatingNumberMelody[] = {
-  NOTE_C4, 4,
-};
-
-int longestTime = 0;
+int randomButtonNum = 0;
+int randomResistorNum = 0;
+// Input Modes
+int buttonMode = false;
+int resistorMode = false;
 
 
 void setup() {
@@ -50,62 +50,108 @@ void setup() {
 
 
 void loop() {
-  //server.handleClient();
   if (waitingInput == false) {
-    playAudio(120);
-    currentRandomNum = generateRandomDisplay(1, 4);
-    display.showNumberDec(currentRandomNum);
+    int randomMode = random(1,3);  // choose a mode to be in
+    if (randomMode == 1){
+      playAudio(1, 120);
+      randomButtonNum = generateRandomDisplay(1, 4);
+      display.showNumberDec(randomButtonNum);
+      buttonMode = true;
+      Serial.println("Button Mode");
+    }
+    else if (randomMode == 2){
+      playAudio(2, 120);
+      randomResistorNum = random(1, 4);
+      display.showNumberDec(randomResistorNum);
+      resistorMode = true;
+      Serial.println("Resistor Mode");
+    }
     waitingInput = true;
   }
   
   if (waitingInput == true) {
-    bool buttonPressed = debounceButtonReadings(buttonPins[currentRandomNum - 1], currentRandomNum - 1);
-    if (buttonPressed) {
-      waitingInput = false;
+    if (buttonMode == true && resistorMode == false) {
+      bool buttonPressed = debounceButtonReadings(buttonPins[randomButtonNum - 1], randomButtonNum - 1);
+      if (buttonPressed) {
+        waitingInput = false;
+      }
     }
-    // // Check every button debouncing
-    // for (int i = 0; i < buttonPinsSize; i++) {
-    //   bool buttonPressed = debounceButtonReadings(buttonPins[i], i);
-    //   if (buttonPressed){  
-    //     Serial.print("Button Pressed: ");
-    //     Serial.println(i + 1);
-    //     if ((i + 1) == currentRandomNum){
-    //       waitingInput = false;
-    //     }
-    //   }
-    // }
+               
+    else if (buttonMode == false && resistorMode == true){
+      int resistorReading = analogRead(variableResistorPin);
+      // halfway is 2047.5
+      if (resistorReading < 1023 && randomResistorNum == 1){  // margin of error for a 0 value extreme left
+        waitingInput = false;
+      }
+      else if (resistorReading > 1023 && resistorReading < 3070 && randomResistorNum == 2) {
+        waitingInput = false;
+      }
+      else if (resistorReading > 3070 && randomResistorNum == 3) {
+        waitingInput = false;
+      }   
+    }
   } 
 }
 
 
-void playAudio(int tempo) {
-  int melody[]= {
-    NOTE_C4, 4,
-  };
-  int notes = sizeof(melody) / sizeof(melody[0]) / 2;
-  int wholenote = (6000 * 4) / tempo;
-  int divider = 0, noteDuration = 0;
-  for (int thisNote = 0; thisNote < notes * 2; thisNote = thisNote + 2) {
+void playAudio(int inputMode, int tempo) {
+  if (inputMode == 1) {
+    int melody[] = {NOTE_C3, 4};
+    int notes = sizeof(melody) / sizeof(melody[0]) / 2;
+    int wholenote = (6000 * 4) / tempo;
+    int divider = 0, noteDuration = 0;
 
-    // calculates the duration of each note
-    divider = melody[thisNote + 1];
-    if (divider > 0) {
-      // regular note, just proceed
-      noteDuration = (wholenote) / divider;
-    } else if (divider < 0) {
-      // dotted notes are represented with negative durations!!
-      noteDuration = (wholenote) / abs(divider);
-      noteDuration *= 1.5; // increases the duration in half for dotted notes
+    for (int thisNote = 0; thisNote < notes * 2; thisNote = thisNote + 2) {
+
+      // calculates the duration of each note
+      divider = melody[thisNote + 1];
+      if (divider > 0) {
+        // regular note, just proceed
+        noteDuration = (wholenote) / divider;
+      } else if (divider < 0) {
+        // dotted notes are represented with negative durations!!
+        noteDuration = (wholenote) / abs(divider);
+        noteDuration *= 1.5; // increases the duration in half for dotted notes
+      }
+
+      // we only play the note for 90% of the duration, leaving 10% as a pause
+      tone(buzzerPin, melody[thisNote], noteDuration * 0.9);
+
+      // Wait for the specief duration before playing the next note.
+      delay(noteDuration);
+
+      // stop the waveform generation before the next note.
+      noTone(buzzerPin);
     }
+  }
+  else {
+    int melody[] = {NOTE_C6, 4};
+    int notes = sizeof(melody) / sizeof(melody[0]) / 2;
+    int wholenote = (6000 * 4) / tempo;
+    int divider = 0, noteDuration = 0;
 
-    // we only play the note for 90% of the duration, leaving 10% as a pause
-    tone(buzzerPin, melody[thisNote], noteDuration * 0.9);
+    for (int thisNote = 0; thisNote < notes * 2; thisNote = thisNote + 2) {
 
-    // Wait for the specief duration before playing the next note.
-    delay(noteDuration);
+      // calculates the duration of each note
+      divider = melody[thisNote + 1];
+      if (divider > 0) {
+        // regular note, just proceed
+        noteDuration = (wholenote) / divider;
+      } else if (divider < 0) {
+        // dotted notes are represented with negative durations!!
+        noteDuration = (wholenote) / abs(divider);
+        noteDuration *= 1.5; // increases the duration in half for dotted notes
+      }
 
-    // stop the waveform generation before the next note.
-    noTone(buzzerPin);
+      // we only play the note for 90% of the duration, leaving 10% as a pause
+      tone(buzzerPin, melody[thisNote], noteDuration * 0.9);
+
+      // Wait for the specief duration before playing the next note.
+      delay(noteDuration);
+
+      // stop the waveform generation before the next note.
+      noTone(buzzerPin);
+    }
   }
 }
 
@@ -135,7 +181,8 @@ bool debounceButtonReadings(int buttonPin, int pinIndex) {
 
 
 int generateRandomDisplay(int minNum, int maxNum) {
-  int currentRandomNum = random(minNum, maxNum);
+  // min is inclusive and max is exlucisve
+  int randomButtonNum = random(minNum, maxNum);
   
-  return currentRandomNum;
+  return randomButtonNum;
 }
