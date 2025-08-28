@@ -8,7 +8,7 @@
 //Constants
 const int variableResistorPin = 32;
 const int buzzerPin = 21;
-const int buttonPins[] = {19, 18, 17, 5};
+const int buttonPins[] = {16, 18, 17, 4};
 const int buttonPinsSize = sizeof(buttonPins)/sizeof(buttonPins[0]);
 
 TM1637Display display(CLK, DIO);
@@ -54,16 +54,16 @@ void loop() {
     int randomMode = random(1,3);  // choose a mode to be in
     if (randomMode == 1){
       playAudio(1, 120);
-      randomButtonNum = generateRandomDisplay(1, 4);
-      display.showNumberDec(randomButtonNum);
+      randomButtonNum = displayRandomGenNum(1, 5);
       buttonMode = true;
+      resistorMode = false;
       Serial.println("Button Mode");
     }
     else if (randomMode == 2){
       playAudio(2, 120);
-      randomResistorNum = random(1, 4);
-      display.showNumberDec(randomResistorNum);
+      randomResistorNum = displayRandomGenNum(1, 4);
       resistorMode = true;
+      buttonMode = false;
       Serial.println("Resistor Mode");
     }
     waitingInput = true;
@@ -71,13 +71,14 @@ void loop() {
   
   if (waitingInput == true) {
     if (buttonMode == true && resistorMode == false) {
+      Serial.print("state: ");
+      Serial.println(digitalRead(randomButtonNum - 1));
       bool buttonPressed = debounceButtonReadings(buttonPins[randomButtonNum - 1], randomButtonNum - 1);
       if (buttonPressed) {
         waitingInput = false;
       }
-    }
-               
-    else if (buttonMode == false && resistorMode == true){
+    }  
+    else {
       int resistorReading = analogRead(variableResistorPin);
       // halfway is 2047.5
       if (resistorReading < 1023 && randomResistorNum == 1){  // margin of error for a 0 value extreme left
@@ -96,7 +97,7 @@ void loop() {
 
 void playAudio(int inputMode, int tempo) {
   if (inputMode == 1) {
-    int melody[] = {NOTE_C3, 4};
+    int melody[] = {NOTE_C4, 4};
     int notes = sizeof(melody) / sizeof(melody[0]) / 2;
     int wholenote = (6000 * 4) / tempo;
     int divider = 0, noteDuration = 0;
@@ -125,7 +126,7 @@ void playAudio(int inputMode, int tempo) {
     }
   }
   else {
-    int melody[] = {NOTE_C6, 4};
+    int melody[] = {NOTE_C5, 4};
     int notes = sizeof(melody) / sizeof(melody[0]) / 2;
     int wholenote = (6000 * 4) / tempo;
     int divider = 0, noteDuration = 0;
@@ -180,9 +181,10 @@ bool debounceButtonReadings(int buttonPin, int pinIndex) {
 }
 
 
-int generateRandomDisplay(int minNum, int maxNum) {
+int displayRandomGenNum(int minNum, int maxNum) {
   // min is inclusive and max is exlucisve
-  int randomButtonNum = random(minNum, maxNum);
+  int randomNum = random(minNum, maxNum);
+  display.showNumberDec(randomNum);
   
-  return randomButtonNum;
+  return randomNum;
 }
