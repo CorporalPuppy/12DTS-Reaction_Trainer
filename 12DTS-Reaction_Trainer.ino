@@ -92,12 +92,15 @@ void loop() {
     else if (buttonMode == false && resistorMode == true) {
       int resistorReading = analogRead(variableResistorPin);
       if (resistorReading < 1023 && randomResistorNum == 1){  // margin of error for a 0 value extreme left
+        currentQuantity += 1;
         waitingInput = false;
       }
       else if (resistorReading > 1023 && resistorReading < 3070 && randomResistorNum == 2) {
+        currentQuantity += 1;
         waitingInput = false;
       }
       else if (resistorReading > 3070 && randomResistorNum == 3) {
+        currentQuantity += 1;
         waitingInput = false;
       }   
     }
