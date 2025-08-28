@@ -40,6 +40,7 @@ int shortTermBeep[] = {NOTE_C4, 4};
 int newMode[] = {NOTE_F4, 8, NOTE_G4, 8, NOTE_A4, 4, NOTE_C5, 4,};
 
 void setup() {
+  randomSeed(analogRead(0));  // truly randomize
   // put your setup code here, to run once:
   display.setBrightness(7);  // Highest brightness level
   Serial.begin(9600);
@@ -65,7 +66,7 @@ void loop() {
     startTime = millis();
   }
 
-  if (waitingInput) {
+  if (waitingInput == false) {
     // short term goal
     if (buttonMode == true && resistorMode == false) {
       playAudio(shortTermBeep, sizeof(shortTermBeep) / sizeof(shortTermBeep[0]), 120);
@@ -73,8 +74,8 @@ void loop() {
       waitingInput = true;
     }
     else if (buttonMode == false && resistorMode == true) {
-      playAudio(newMode, sizeof(newMode) / sizeof(newMode[0]), 179);
-      randomResistorNum = displayRandomGenNum(1, 5);
+      playAudio(shortTermBeep, sizeof(shortTermBeep) / sizeof(shortTermBeep[0]), 120);
+      randomResistorNum = displayRandomGenNum(2, 4);
       waitingInput = true;
     }
   }
@@ -90,7 +91,6 @@ void loop() {
     }  
     else if (buttonMode == false && resistorMode == true) {
       int resistorReading = analogRead(variableResistorPin);
-      // halfway is 2047.5
       if (resistorReading < 1023 && randomResistorNum == 1){  // margin of error for a 0 value extreme left
         waitingInput = false;
       }
@@ -112,12 +112,20 @@ void loop() {
 void winCondition(){
   currentQuantity = 0;
   Serial.print("WON GAME in ");
-  Serial.println(millis() - startTime);
+  int duration = millis() - startTime;
+  duration = duration / 1000;
+  Serial.print(duration);
+  Serial.println(" seconds");
   hasMode = false;
+
+  //reset modes
+  buttonMode = false;
+  resistorMode = false;
 }
 
 
 void chooseProgram(){
+  playAudio(newMode, sizeof(newMode) / sizeof(newMode[0]), 20);
   int randomMode = random(1,3);  // choose a mode to be in
   if (randomMode == 1){
     currentQuantity = 0;
@@ -132,7 +140,7 @@ void chooseProgram(){
     Serial.println("RESISTOR MODE");
   }
 
-  waitingInput = true;
+  waitingInput = false;
   hasMode = true;
 }
 
