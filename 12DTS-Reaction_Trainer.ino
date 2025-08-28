@@ -24,6 +24,8 @@ unsigned long debounceDelay = 25;  // The acceptable delay in which we read the 
 bool waitingInput = false;
 int randomButtonNum = 0;
 int randomResistorNum = 0;
+//previous run values
+int prevResistorNum;
 // Input Modes
 bool buttonMode = false;
 bool resistorMode = false;
@@ -73,9 +75,15 @@ void loop() {
       randomButtonNum = displayRandomGenNum(1, 5);
       waitingInput = true;
     }
+    // generate random resistor numbers
     else if (buttonMode == false && resistorMode == true) {
       playAudio(shortTermBeep, sizeof(shortTermBeep) / sizeof(shortTermBeep[0]), 120);
-      randomResistorNum = displayRandomGenNum(2, 4);
+      randomResistorNum = random(1, 4);
+      while (randomResistorNum == prevResistorNum) {
+        randomResistorNum = random(1, 4);
+      }
+      Serial.println(randomResistorNum);
+      display.showNumberDec(randomResistorNum);
       waitingInput = true;
     }
   }
@@ -88,7 +96,7 @@ void loop() {
         currentQuantity += 1;
         waitingInput = false;
       }
-    }  
+    } 
     else if (buttonMode == false && resistorMode == true) {
       int resistorReading = analogRead(variableResistorPin);
       if (resistorReading < 1023 && randomResistorNum == 1){  // margin of error for a 0 value extreme left
@@ -102,7 +110,11 @@ void loop() {
       else if (resistorReading > 3070 && randomResistorNum == 3) {
         currentQuantity += 1;
         waitingInput = false;
-      }   
+      }
+      // update preivous values
+      if (waitingInput == false) {
+        prevResistorNum = randomResistorNum;
+      }  
     }
   }
   
@@ -141,6 +153,17 @@ void chooseProgram(){
     resistorMode = true;
     buttonMode = false;
     Serial.println("RESISTOR MODE");
+
+    int resistorReading = analogRead(variableResistorPin);
+    if (resistorReading < 1023) {  // margin of error for a 0 value extreme left
+      prevResistorNum = 1;
+    }
+    else if (resistorReading > 1023 && resistorReading < 3070) {
+      prevResistorNum = 2;
+    }
+    else if (resistorReading > 3070) {
+      prevResistorNum = 3;
+    }
   }
 
   waitingInput = false;
