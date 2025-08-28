@@ -18,7 +18,7 @@ int longTermButtonStates[buttonPinsSize] = {};  // The button state overall
 int lastButtonReadings[buttonPinsSize] = {};  // The imediate last button reading (includes fluctuations)
 
 unsigned long lastDebounceTimes[buttonPinsSize] = {};
-unsigned long debounceDelay = 50;  // The acceptable delay in which we read the overall button state
+unsigned long debounceDelay = 25;  // The acceptable delay in which we read the overall button state
 
 // Input Variables
 int waitingInput = false;
@@ -52,6 +52,7 @@ void setup() {
 void loop() {
   if (waitingInput == false) {
     int randomMode = random(1,3);  // choose a mode to be in
+
     if (randomMode == 1){
       playAudio(1, 120);
       randomButtonNum = displayRandomGenNum(1, 5);
