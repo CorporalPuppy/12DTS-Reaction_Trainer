@@ -39,7 +39,7 @@ int startTime = 0;
 int shortTermBeep[] = {NOTE_C4, 4};
 int newButtonMode[] = {NOTE_F4, 8, NOTE_G4, 8, NOTE_A4, 4, NOTE_C5, 4,};
 int newResistorMode[] = {NOTE_C5, 8, NOTE_C5, 8, NOTE_C5, 8, NOTE_C5, 8, NOTE_B4, 8, NOTE_A4, 8};
-
+int conditionMet[] = {NOTE_A4, 8, NOTE_B4, 16, NOTE_B4, 16, NOTE_B4, 4, NOTE_A4, 8, NOTE_B4, 16, NOTE_B4, 16, NOTE_B4, 4, REST, -8, NOTE_D5, 16, REST, 4,};
 //scores
 int highestScore;
 
@@ -183,6 +183,7 @@ bool checkStartProgram(){
 
 
 void winCondition(){
+  playAudio(conditionMet, sizeof(conditionMet) / sizeof(conditionMet[0]), 98);
   currentQuantity = 0;
   buttonMode = false;
   resistorMode = false;
@@ -195,7 +196,7 @@ void winCondition(){
   Serial.println(" seconds");
   displayScore(duration);
   // update high score
-  if (duration > highestScore) {
+  if (duration < highestScore) {
     highestScore = duration;
   }
 }
