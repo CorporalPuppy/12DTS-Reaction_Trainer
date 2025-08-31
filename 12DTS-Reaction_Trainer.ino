@@ -37,11 +37,11 @@ int startTime = 0;
 
 // musics
 int shortTermBeep[] = {NOTE_C4, 4};
-int newButtonMode[] = {NOTE_F4, 8, NOTE_G4, 8, NOTE_A4, 4, NOTE_C5, 4,};
-int newResistorMode[] = {NOTE_C5, 8, NOTE_C5, 8, NOTE_C5, 8, NOTE_C5, 8, NOTE_B4, 8, NOTE_A4, 8};
-int conditionMet[] = {NOTE_A4, 8, NOTE_B4, 16, NOTE_B4, 16, NOTE_B4, 4, NOTE_A4, 8, NOTE_B4, 16, NOTE_B4, 16, NOTE_B4, 4, REST, -8, NOTE_D5, 16, REST, 4,};
+int newButtonMode[] = {NOTE_F4, 8, NOTE_G4, 8, NOTE_A4, 4, NOTE_C5, 4,}; // OP1
+int newResistorMode[] = {NOTE_C5, 8, NOTE_C5, 8, NOTE_C5, 8, NOTE_C5, 8, NOTE_B4, 8, NOTE_A4, 8};  // OP2
+int conditionMet[] = {NOTE_A4, 8, NOTE_B4, 16, NOTE_B4, 16, NOTE_B4, 4, NOTE_A4, 8, NOTE_B4, 16, NOTE_B4, 16, NOTE_B4, 4};  // Golden
 //scores
-int highestScore;
+int lowestScore = 99;
 
 int buttonChecked[2];
 
@@ -183,7 +183,7 @@ bool checkStartProgram(){
 
 
 void winCondition(){
-  playAudio(conditionMet, sizeof(conditionMet) / sizeof(conditionMet[0]), 98);
+  playAudio(conditionMet, sizeof(conditionMet) / sizeof(conditionMet[0]), 120);
   currentQuantity = 0;
   buttonMode = false;
   resistorMode = false;
@@ -196,20 +196,18 @@ void winCondition(){
   Serial.println(" seconds");
   displayScore(duration);
   // update high score
-  if (duration < highestScore) {
-    highestScore = duration;
+  if (duration < lowestScore) {
+    lowestScore = duration;
   }
 }
 
 
 void displayScore(int currScore){
-  int displayScore;
-  int modifiedHighScore;
-  if (highestScore > 99){
-    modifiedHighScore = currScore;
+  int displayScore = lowestScore * 100;
+  if (currScore > 99){
+    displayScore += 99;
   } else {
-    modifiedHighScore = highestScore * 100;
-    displayScore = modifiedHighScore + currScore;
+    displayScore += currScore;
   }
   display.showNumberDec(currScore, true);
   delay(500);
@@ -230,7 +228,7 @@ void chooseProgram(){
     buttonMode = true;
     resistorMode = false;
     Serial.println("BUTTON MODE");
-    playAudio(newButtonMode, sizeof(newButtonMode) / sizeof(newButtonMode[0]), 174);
+    playAudio(newButtonMode, sizeof(newButtonMode) / sizeof(newButtonMode[0]), 190);
   }
   else {
     currentQuantity = 0;
@@ -248,7 +246,7 @@ void chooseProgram(){
     else if (resistorReading > 3070) {
       prevResistorNum = 3;
     }
-    playAudio(newResistorMode, sizeof(newResistorMode) / sizeof(newResistorMode[0]), 180);
+    playAudio(newResistorMode, sizeof(newResistorMode) / sizeof(newResistorMode[0]), 120);
   }
 
   waitingInput = false;
