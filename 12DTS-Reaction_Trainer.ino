@@ -36,10 +36,10 @@ bool runningProgram = false;
 int startTime = 0;
 
 // musics
-int shortTermBeep[] = {NOTE_C4, 4};
-int newButtonMode[] = {NOTE_F4, 8, NOTE_G4, 8, NOTE_A4, 4, NOTE_C5, 4,}; // OP1
-int newResistorMode[] = {NOTE_C5, 8, NOTE_C5, 8, NOTE_C5, 8, NOTE_C5, 8, NOTE_B4, 8, NOTE_A4, 8};  // OP2
-int conditionMet[] = {NOTE_A4, 8, NOTE_B4, 16, NOTE_B4, 16, NOTE_B4, 4, NOTE_A4, 8, NOTE_B4, 16, NOTE_B4, 16, NOTE_B4, 4};  // Golden
+int shortTermBeep[] = {NOTE_B5, 4};
+int newButtonMode[] = {NOTE_D5, 16, NOTE_F5, 16, NOTE_A5, 16, NOTE_D5, 16, NOTE_F5, 16, NOTE_A5, 16};
+int newResistorMode[] = {NOTE_D5, 8, NOTE_F5, 8, NOTE_A5, 8};
+int conditionMet[] = {NOTE_G6, 16, NOTE_G6, 16, NOTE_G6, 16, NOTE_B6, 16, NOTE_B6, 16, NOTE_B6, 16, NOTE_D7, 16, NOTE_D7, 16, NOTE_D7, 16,NOTE_G7, 8};
 //scores
 int lowestScore = 99;
 
@@ -228,7 +228,7 @@ void chooseProgram(){
     buttonMode = true;
     resistorMode = false;
     Serial.println("BUTTON MODE");
-    playAudio(newButtonMode, sizeof(newButtonMode) / sizeof(newButtonMode[0]), 190);
+    playAudio(newButtonMode, sizeof(newButtonMode) / sizeof(newButtonMode[0]), 200);
   }
   else {
     currentQuantity = 0;
