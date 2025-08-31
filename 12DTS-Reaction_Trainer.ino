@@ -205,20 +205,20 @@ void displayScore(int currScore){
   int displayScore;
   int modifiedHighScore;
   if (highestScore > 99){
-    modifiedHighScore = 0;
+    modifiedHighScore = currScore;
   } else {
     modifiedHighScore = highestScore * 100;
+    displayScore = modifiedHighScore + currScore;
   }
-  displayScore = modifiedHighScore + currScore;
-  display.showNumberDec(currScore);
+  display.showNumberDec(currScore, true);
   delay(500);
   display.clear();
   delay(200);
-  display.showNumberDec(currScore);
+  display.showNumberDec(currScore, true);
   delay(500);
   display.clear();
   delay(200);
-  display.showNumberDec(displayScore);
+  display.showNumberDec(displayScore, true);
 }
 
 
